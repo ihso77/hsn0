@@ -155,6 +155,7 @@ export function WatchClient({
                 episode={{
                   id: episode.id,
                   title: episode.title,
+                  thumbnail_url: episode.thumbnail_url,
                   duration_seconds: episode.duration_seconds,
                   episode_number: epNumber,
                 }}
@@ -169,6 +170,14 @@ export function WatchClient({
                 onProgressUpdate={handleProgressUpdate}
               />
             </div>
+            {videoUrl ? (
+              <a
+                href={videoUrl}
+                className="mt-4 flex min-h-12 items-center justify-center rounded-xl border border-white/30 bg-hsn-surface px-4 text-center font-semibold text-white"
+              >
+                فتح الفيديو مباشرة إذا لم يعمل المشغل
+              </a>
+            ) : null}
           </div>
 
           <div className="lg:col-span-4 flex flex-col gap-4">

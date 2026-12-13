@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { getTvKey } from "@/lib/tv-input";
+import { getTvKey, isTvUserAgent } from "@/lib/tv-input";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -12,10 +12,7 @@ type Direction = "left" | "right" | "up" | "down";
 
 export function TvNavigation() {
   useEffect(() => {
-    const isTvBrowser =
-      /SmartTV|HbbTV|Web0S|WebOS|Tizen|NetCast|Philips|Android|Google TV|BRAVIA|MIBOX|SHIELD/i.test(
-        navigator.userAgent,
-      );
+    const isTvBrowser = isTvUserAgent(navigator.userAgent);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const directionByKey: Record<string, Direction> = {

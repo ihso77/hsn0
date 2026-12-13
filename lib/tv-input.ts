@@ -15,6 +15,12 @@ const LEGACY_KEY_NAMES: Record<string, string> = {
   Spacebar: " ",
 };
 
+export function isTvUserAgent(userAgent: string): boolean {
+  return /SmartTV|HbbTV|Web0S|WebOS|Tizen|NetCast|Philips|Saphi|NetTV|ZEASN|Android|Google TV|BRAVIA|MIBOX|SHIELD/i.test(
+    userAgent,
+  );
+}
+
 export function getTvKey(key: string, keyCode: number): string {
   if (key && key !== "Unidentified") return LEGACY_KEY_NAMES[key] ?? key;
   return LEGACY_KEY_CODES[keyCode] ?? key;

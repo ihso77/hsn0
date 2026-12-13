@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import {
   Play,
   Pause,
@@ -22,13 +28,14 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatDuration, isCompleted } from "@/lib/utils";
-import { getTvKey } from "@/lib/tv-input";
+import { getTvKey, isTvUserAgent } from "@/lib/tv-input";
 
 interface VideoPlayerProps {
   videoUrl: string;
   episode: {
     id: string;
     title?: string | null;
+    thumbnail_url?: string | null;
     duration_seconds?: number | null;
     episode_number: number;
   };
@@ -49,6 +56,9 @@ interface VideoPlayerProps {
 }
 
 const SAVE_INTERVAL_MS = 10_000;
+const subscribeToUserAgent = () => () => {};
+const getUserAgentSnapshot = () => isTvUserAgent(navigator.userAgent);
+const getServerUserAgentSnapshot = () => true;
 
 export function VideoPlayer({
   videoUrl,
@@ -80,6 +90,11 @@ export function VideoPlayer({
   const [subtitles, setSubtitles] = useState<{ label: string; mode: TextTrackMode }[]>([]);
   const [resuming, setResuming] = useState(false);
   const [playbackError, setPlaybackError] = useState("");
+  const useNativeControls = useSyncExternalStore(
+    subscribeToUserAgent,
+    getUserAgentSnapshot,
+    getServerUserAgentSnapshot,
+  );
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasResumedRef = useRef(false);
@@ -250,8 +265,21 @@ export function VideoPlayer({
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
+    if (video.paused) {
+      try {
+        void video.play().catch(() => {
+          setPlaybackError(
+            "تعذر تشغيل الفيديو. استخدم زر التشغيل الأصلي أو افتح الفيديو مباشرة.",
+          );
+        });
+      } catch {
+        setPlaybackError(
+          "تعذر تشغيل الفيديو. استخدم زر التشغيل الأصلي أو افتح الفيديو مباشرة.",
+        );
+      }
+    } else {
+      video.pause();
+    }
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -353,6 +381,8 @@ export function VideoPlayer({
         className="w-full h-full block"
         tabIndex={0}
         aria-label={episode.title || `الحلقة ${episode.episode_number}`}
+        poster={episode.thumbnail_url || undefined}
+        controls={useNativeControls}
         preload="metadata"
         playsInline
         src={videoUrl}
@@ -382,13 +412,19 @@ export function VideoPlayer({
       {playbackError ? (
         <div
           role="alert"
-          className="absolute inset-0 z-40 flex items-center justify-center bg-black/90 px-6 text-center text-base text-white"
+          className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black/90 px-6 text-center text-base text-white"
         >
           <p className="max-w-xl leading-7">{playbackError}</p>
+          <a
+            href={videoUrl}
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/40 bg-hsn-red px-5 font-semibold text-white"
+          >
+            فتح الفيديو مباشرة
+          </a>
         </div>
       ) : null}
       {/* Loading overlay */}
-      {(isBuffering && !isPlaying) || resuming ? (
+      {!useNativeControls && ((isBuffering && !isPlaying) || resuming) ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 z-20">
           <Loader2 className="w-10 h-10 text-hsn-red" />
           <span className="mt-3 text-sm text-white">
@@ -398,7 +434,9 @@ export function VideoPlayer({
       ) : null}
 
       {/* Skip intro/recap button */}
-      {(showSkipBtn.recap || showSkipBtn.intro) && skipTarget > 0 && (
+      {!useNativeControls &&
+        (showSkipBtn.recap || showSkipBtn.intro) &&
+        skipTarget > 0 && (
         <button
           onClick={skipSegment}
           className="absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-hsn-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-hsn-red-hover"
@@ -408,17 +446,18 @@ export function VideoPlayer({
       )}
 
       {/* Controls overlay */}
-      <div
-        className={cn(
-          "absolute inset-0 flex flex-col z-30 pointer-events-none",
-          showControls ? "opacity-100" : "opacity-0"
-        )}
-        onFocusCapture={() => setShowControls(true)}
-        onMouseEnter={() => setShowControls(true)}
-        onMouseLeave={() => {
-          if (isPlaying) setShowControls(false);
-        }}
-      >
+      {!useNativeControls ? (
+        <div
+          className={cn(
+            "absolute inset-0 flex flex-col z-30 pointer-events-none",
+            showControls ? "opacity-100" : "opacity-0"
+          )}
+          onFocusCapture={() => setShowControls(true)}
+          onMouseEnter={() => setShowControls(true)}
+          onMouseLeave={() => {
+            if (isPlaying) setShowControls(false);
+          }}
+        >
         {/* Bottom bar */}
         <div className="absolute bottom-0 left-0 right-0 p-4 pointer-events-auto bg-gradient-to-t from-black/80 via-transparent to-transparent">
           {/* Seek bar */}
@@ -523,6 +562,7 @@ export function VideoPlayer({
           </div>
         </div>
       </div>
+      ) : null}
 
       {/* Completion banner */}
       {completed && currentTime > 0 && (

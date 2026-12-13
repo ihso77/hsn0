@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTvKey } from "@/lib/tv-input";
+import { getTvKey, isTvUserAgent } from "@/lib/tv-input";
 
 describe("TV remote key compatibility", () => {
   it("uses modern key names when available", () => {
@@ -25,5 +25,10 @@ describe("TV remote key compatibility", () => {
   it("preserves unknown keys when no legacy mapping exists", () => {
     expect(getTvKey("MediaPlayPause", 0)).toBe("MediaPlayPause");
     expect(getTvKey("", 999)).toBe("");
+  });
+
+  it("recognizes Philips Saphi and ZEASN NetTV browsers", () => {
+    expect(isTvUserAgent("Philips Saphi NetTV ZEASN")).toBe(true);
+    expect(isTvUserAgent("Mozilla/5.0 Chrome/125.0 Windows")).toBe(false);
   });
 });
