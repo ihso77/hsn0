@@ -439,46 +439,46 @@ export function VideoPlayer({
             </span>
           </div>
           {/* Controls row */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={handlePrevious}
                 disabled={!onPrevious}
-                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-30"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-60"
                 aria-label="الحلقة السابقة"
               >
                 <ChevronLeft size={20} />
-                <span className="hidden text-xs lg:inline">السابق</span>
+                <span className="text-sm font-semibold">السابق</span>
               </button>
               <button
                 onClick={togglePlay}
-                className="flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-hsn-red px-4 text-white hover:bg-hsn-red-hover"
+                className="flex h-14 min-w-14 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-red-300 bg-hsn-red px-4 font-bold text-white hover:bg-hsn-red-hover"
                 aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
               >
                 {isPlaying ? <Pause size={22} /> : <Play size={22} />}
-                <span className="hidden text-xs font-semibold lg:inline">
+                <span className="text-sm font-semibold">
                   {isPlaying ? "إيقاف" : "تشغيل"}
                 </span>
               </button>
               <button
                 onClick={handleNext}
                 disabled={!onNext}
-                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-30"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-60"
                 aria-label="الحلقة التالية"
               >
                 <ChevronRight size={20} />
-                <span className="hidden text-xs lg:inline">التالي</span>
+                <span className="text-sm font-semibold">التالي</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={toggleMute}
-                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-white hover:bg-white/20"
                 aria-label={isMuted ? "تشغيل الصوت" : "كتم الصوت"}
               >
                 {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                <span className="hidden text-xs lg:inline">
+                <span className="text-sm font-semibold">
                   {isMuted ? "الصوت" : "كتم"}
                 </span>
               </button>
@@ -493,29 +493,29 @@ export function VideoPlayer({
               />
               <button
                 onClick={() => setPlaybackRate((r) => (r === 2 ? 1 : r + 0.5))}
-                className="flex h-12 min-w-12 items-center justify-center rounded-full bg-white/10 px-2 text-xs text-white hover:bg-white/20"
+                className="flex h-12 min-w-12 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-sm text-white hover:bg-white/20"
                 aria-label="سرعة التشغيل"
               >
                 {playbackRate}×
-                <span className="hidden lg:inline"> السرعة</span>
+                <span>السرعة</span>
               </button>
               {subtitles.length > 0 && (
                 <button
                   onClick={() => setSubtitle(subtitleTrack ? null : subtitles[0].label)}
-                  className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-xs text-white hover:bg-white/20"
+                  className="flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-sm text-white hover:bg-white/20"
                   aria-label="الترجمات"
                 >
                   <RotateCcw size={16} />
-                  <span className="hidden lg:inline">الترجمة</span>
+                  <span>الترجمة</span>
                 </button>
               )}
               <button
                 onClick={toggleFullscreen}
-                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3 text-white hover:bg-white/20"
                 aria-label={isFullscreen ? "استعادة الشاشة" : "شاشة كاملة"}
               >
                 {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-                <span className="hidden text-xs lg:inline">
+                <span className="text-sm font-semibold">
                   {isFullscreen ? "استعادة" : "ملء الشاشة"}
                 </span>
               </button>
