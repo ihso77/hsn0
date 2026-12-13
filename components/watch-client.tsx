@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { VideoPlayer } from "@/components/player/video-player";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDuration } from "@/lib/utils";
 
@@ -26,30 +25,48 @@ export function WatchClient({
     duration_seconds: number;
     completed: boolean;
   } | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [progressError, setProgressError] = useState("");
+  const [progressLoaded, setProgressLoaded] = useState(false);
   const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
+    let active = true;
     const fetchProgress = async () => {
       if (!supabase) {
-        setLoading(false);
+        setProgressLoaded(true);
         return;
       }
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setLoading(false);
-        return;
+      try {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) return;
+
+        const { data, error } = await supabase
+          .from("watch_progress")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("episode_id", episode.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (active) setProgress(data || null);
+      } catch {
+        if (active) {
+          setProgressError(
+            "تعذر استعادة موضع المشاهدة المحفوظ؛ ستبدأ الحلقة من البداية."
+          );
+        }
+      } finally {
+        if (active) setProgressLoaded(true);
       }
-      const { data } = await supabase
-        .from("watch_progress")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("episode_id", episode.id)
-        .maybeSingle();
-      setProgress(data || null);
-      setLoading(false);
     };
-    fetchProgress();
+    void fetchProgress();
+
+    return () => {
+      active = false;
+    };
   }, [supabase, episode.id]);
 
   const handleProgressUpdate = useCallback(
@@ -95,15 +112,6 @@ export function WatchClient({
     },
     [supabase, episode.id]
   );
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 text-hsn-red mb-2" />
-        <p className="text-hsn-text-dim">جاري تحميل الحلقة…</p>
-      </div>
-    );
-  }
 
   if (!r2Configured) {
     return (
@@ -152,6 +160,7 @@ export function WatchClient({
                 }}
                 markers={markers}
                 savedPositionSeconds={progress?.position_seconds ?? 0}
+                resumePositionReady={progressLoaded}
                 durationSeconds={
                   progress?.duration_seconds ??
                   episode.duration_seconds ??
@@ -177,6 +186,11 @@ export function WatchClient({
                 {episode.description ||
                 "لا يوجد وصف متاح لهذه الحلقة."}
               </p>
+              {progressError ? (
+                <p role="status" className="mt-3 text-sm text-hsn-text-dim">
+                  {progressError}
+                </p>
+              ) : null}
             </div>
 
             <div className="rounded-xl border border-hsn-border bg-hsn-surface p-4">

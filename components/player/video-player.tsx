@@ -41,6 +41,7 @@ interface VideoPlayerProps {
     is_verified?: boolean;
   };
   savedPositionSeconds?: number;
+  resumePositionReady?: boolean;
   durationSeconds?: number;
   onProgressUpdate: (position: number, duration: number, completed: boolean) => void;
   onNext?: () => void;
@@ -54,6 +55,7 @@ export function VideoPlayer({
   episode,
   markers,
   savedPositionSeconds = 0,
+  resumePositionReady = true,
   durationSeconds,
   onProgressUpdate,
   onNext,
@@ -111,7 +113,7 @@ export function VideoPlayer({
   // Resume from saved position when metadata loads.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || hasResumedRef.current) return;
+    if (!video || hasResumedRef.current || !resumePositionReady) return;
     const handleLoaded = () => {
       const saved = savedPositionSeconds > 0 ? savedPositionSeconds : 0;
       if (saved > 0 && saved < (duration || video.duration)) {
@@ -121,9 +123,13 @@ export function VideoPlayer({
       hasResumedRef.current = true;
       setResuming(false);
     };
+    if (video.readyState >= 1) {
+      handleLoaded();
+      return;
+    }
     video.addEventListener("loadedmetadata", handleLoaded);
     return () => video.removeEventListener("loadedmetadata", handleLoaded);
-  }, [savedPositionSeconds, duration]);
+  }, [savedPositionSeconds, duration, resumePositionReady]);
 
   // Detect skip button visibility based on current time.
   useEffect(() => {
