@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatDuration, isCompleted } from "@/lib/utils";
+import { getTvKey } from "@/lib/tv-input";
 
 interface VideoPlayerProps {
   videoUrl: string;
@@ -338,7 +339,7 @@ export function VideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="relative w-full bg-black aspect-video rounded-2xl overflow-hidden group"
+      className="tv-aspect-video relative w-full bg-black aspect-video rounded-2xl overflow-hidden group"
       dir="ltr"
     >
       <video
@@ -358,14 +359,15 @@ export function VideoPlayer({
         onLoadedData={() => setPlaybackError("")}
         onClick={togglePlay}
         onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
+          const key = getTvKey(event.key, event.keyCode);
+          if (key === "Enter" || key === " ") {
             event.preventDefault();
             togglePlay();
-          } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          } else if (key === "ArrowRight" || key === "ArrowLeft") {
             event.preventDefault();
             const video = videoRef.current;
             if (video) {
-              const direction = event.key === "ArrowRight" ? 1 : -1;
+              const direction = key === "ArrowRight" ? 1 : -1;
               video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + 10 * direction));
             }
           }
@@ -436,35 +438,43 @@ export function VideoPlayer({
               <button
                 onClick={handlePrevious}
                 disabled={!onPrevious}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-30"
                 aria-label="الحلقة السابقة"
               >
                 <ChevronLeft size={20} />
+                <span className="hidden text-xs lg:inline">السابق</span>
               </button>
               <button
                 onClick={togglePlay}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-hsn-red text-white hover:bg-hsn-red-hover"
+                className="flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-hsn-red px-4 text-white hover:bg-hsn-red-hover"
                 aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
               >
                 {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+                <span className="hidden text-xs font-semibold lg:inline">
+                  {isPlaying ? "إيقاف" : "تشغيل"}
+                </span>
               </button>
               <button
                 onClick={handleNext}
                 disabled={!onNext}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20 disabled:opacity-30"
                 aria-label="الحلقة التالية"
               >
                 <ChevronRight size={20} />
+                <span className="hidden text-xs lg:inline">التالي</span>
               </button>
             </div>
 
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleMute}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-                aria-label="كتم الصوت"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20"
+                aria-label={isMuted ? "تشغيل الصوت" : "كتم الصوت"}
               >
                 {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                <span className="hidden text-xs lg:inline">
+                  {isMuted ? "الصوت" : "كتم"}
+                </span>
               </button>
               <input
                 type="range"
@@ -481,22 +491,27 @@ export function VideoPlayer({
                 aria-label="سرعة التشغيل"
               >
                 {playbackRate}×
+                <span className="hidden lg:inline"> السرعة</span>
               </button>
               {subtitles.length > 0 && (
                 <button
                   onClick={() => setSubtitle(subtitleTrack ? null : subtitles[0].label)}
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-xs text-white hover:bg-white/20"
+                  className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-xs text-white hover:bg-white/20"
                   aria-label="الترجمات"
                 >
                   <RotateCcw size={16} />
+                  <span className="hidden lg:inline">الترجمة</span>
                 </button>
               )}
               <button
                 onClick={toggleFullscreen}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-                aria-label="شاشة كاملة"
+                className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-white hover:bg-white/20"
+                aria-label={isFullscreen ? "استعادة الشاشة" : "شاشة كاملة"}
               >
                 {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+                <span className="hidden text-xs lg:inline">
+                  {isFullscreen ? "استعادة" : "ملء الشاشة"}
+                </span>
               </button>
             </div>
           </div>

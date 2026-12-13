@@ -33,7 +33,7 @@ export function Carousel({ children, className, showArrows = true }: CarouselPro
   const scroll = (amount: number) => {
     const el = containerRef.current;
     if (!el) return;
-    el.scrollBy({ left: amount, behavior: "smooth" });
+    el.scrollLeft += amount;
   };
 
   return (

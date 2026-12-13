@@ -28,37 +28,39 @@ export default function RegisterPage() {
       setLoading(false);
       return;
     }
-    // Register and immediately sign in (no email confirmation).
-    const { error: err, data } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { display_name: displayName },
-      },
-    });
-    if (err) {
-      setError(err.message || "فشل إنشاء الحساب");
-      setLoading(false);
-      return;
-    }
-    // If a session was returned, we're signed in.
-    if (data?.session) {
+    try {
+      // Register and immediately sign in (no email confirmation).
+      const { error: err, data } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: displayName },
+        },
+      });
+      if (err) {
+        setError(err.message || "فشل إنشاء الحساب");
+        return;
+      }
+      if (data?.session) {
+        router.push("/profile");
+        router.refresh();
+        return;
+      }
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (signInErr) {
+        setError(signInErr.message || "تم إنشاء الحساب لكن فشل تسجيل الدخول التلقائي");
+        return;
+      }
       router.push("/profile");
       router.refresh();
-      return;
-    }
-    // Otherwise, auto-sign in after registration.
-    const { error: signInErr } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (signInErr) {
-      setError(signInErr.message || "تم إنشاء الحساب لكن فشل تسجيل الدخول التلقائي");
+    } catch {
+      setError("تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.");
+    } finally {
       setLoading(false);
-      return;
     }
-    router.push("/profile");
-    router.refresh();
   };
 
   return (

@@ -78,7 +78,7 @@ export function ContinueWatchingClient({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div key={item} className="cinema-panel rounded-2xl p-4">
-              <div className="mb-4 aspect-video rounded-xl bg-hsn-surface" />
+              <div className="tv-aspect-video mb-4 aspect-video rounded-xl bg-hsn-surface" />
               <div className="h-4 w-3/4 rounded bg-hsn-surface" />
             </div>
           ))}

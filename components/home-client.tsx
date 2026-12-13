@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Play, Sparkles } from "lucide-react";
 import { Carousel } from "@/components/carousel";
+import { EpisodeLoadError } from "@/components/episode-load-error";
 import { EpisodeCard } from "@/components/episode-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -22,9 +23,17 @@ interface HomeClientProps {
   series: any;
   seasons: any[];
   episodes: EpisodeSummary[];
+  episodeLoadError: boolean;
+  episodeSetupRequired: boolean;
 }
 
-export function HomeClient({ series, seasons, episodes }: HomeClientProps) {
+export function HomeClient({
+  series,
+  seasons,
+  episodes,
+  episodeLoadError,
+  episodeSetupRequired,
+}: HomeClientProps) {
   const [continueWatching, setContinueWatching] = useState<any[]>([]);
   const [progressLoading, setProgressLoading] = useState(true);
   const [progressError, setProgressError] = useState("");
@@ -106,7 +115,7 @@ export function HomeClient({ series, seasons, episodes }: HomeClientProps) {
   return (
     <div className="min-h-screen">
       <section className="hero-atmosphere relative isolate overflow-hidden">
-        <div className="container relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1600px] flex-col-reverse items-center justify-center gap-8 px-5 py-10 md:flex-row md:gap-14 md:px-8 md:py-14">
+        <div className="tv-home-hero container relative mx-auto flex max-w-[1600px] flex-col-reverse items-center justify-center gap-8 px-5 py-10 md:flex-row md:gap-14 md:px-8 md:py-14">
           <div className="relative z-10 w-full max-w-2xl text-center md:text-right">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-hsn-amber/25 bg-black/65 px-4 py-2 text-xs font-semibold tracking-[0.18em] text-hsn-amber">
               <Sparkles size={14} />
@@ -147,8 +156,8 @@ export function HomeClient({ series, seasons, episodes }: HomeClientProps) {
             </div>
           </div>
 
-          <figure className="poster-frame relative z-10 w-[min(70vw,300px)] shrink-0 overflow-hidden rounded-[1.4rem] border border-white/15 bg-hsn-charcoal sm:w-[min(58vw,350px)] md:w-[min(32vw,390px)]">
-            <div className="relative aspect-[3/4]">
+          <figure className="poster-frame relative z-10 w-[70vw] max-w-[300px] shrink-0 overflow-hidden rounded-[1.4rem] border border-white/15 bg-hsn-charcoal sm:w-[58vw] sm:max-w-[350px] md:w-[32vw] md:max-w-[390px]">
+            <div className="tv-aspect-poster relative aspect-[3/4]">
               <Image
                 src="/media/night-forest.svg"
                 alt="رسم أصلي لغابة ليلية من HSN"
@@ -209,7 +218,13 @@ export function HomeClient({ series, seasons, episodes }: HomeClientProps) {
               جميع الحلقات <ArrowLeft size={16} />
             </Link>
           </div>
-          {episodes.length > 0 ? (
+          {episodeLoadError ? (
+            <EpisodeLoadError
+              seasonNumber={4}
+              compact
+              setupRequired={episodeSetupRequired}
+            />
+          ) : episodes.length > 0 ? (
             <Carousel showArrows>
               {episodes.map((episode) => (
                 <div key={episode.id} dir="rtl" className="w-[18rem] shrink-0 px-2 2xl:w-[21rem]">
@@ -239,7 +254,7 @@ export function HomeClient({ series, seasons, episodes }: HomeClientProps) {
             <div className="flex gap-4 overflow-hidden">
               {[1, 2, 3].map((item) => (
                 <div key={item} className="w-[18rem] shrink-0">
-                  <Skeleton className="mb-3 aspect-video rounded-2xl" />
+                  <Skeleton className="tv-aspect-video mb-3 aspect-video rounded-2xl" />
                   <Skeleton className="h-4 w-3/4" />
                 </div>
               ))}

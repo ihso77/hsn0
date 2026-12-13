@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Play } from "lucide-react";
+import { EpisodeLoadError } from "@/components/episode-load-error";
 import { EpisodeCard } from "@/components/episode-card";
 import { getEpisodesBySeason, getSeasons, getSeries } from "@/lib/queries";
 
@@ -24,11 +25,31 @@ export default async function FromSeriesPage() {
   }
   if (!series) return notFound();
 
-  const { data: seasons } = await getSeasons(series.id);
+  const { data: seasons, error: seasonsError } = await getSeasons(series.id);
+  if (seasonsError) {
+    return (
+      <section className="container mx-auto max-w-3xl px-5 py-14 md:px-8">
+        <EpisodeLoadError
+          seasonNumber={4}
+          setupRequired={seasonsError === "supabase_not_configured"}
+        />
+      </section>
+    );
+  }
   const season4 = seasons?.find((season: any) => season.season_number === 4);
-  const { data: episodes } = season4
+  const { data: episodes, error: episodesError } = season4
     ? await getEpisodesBySeason(season4.id)
-    : { data: [] };
+    : { data: [], error: null };
+  if (episodesError) {
+    return (
+      <section className="container mx-auto max-w-3xl px-5 py-14 md:px-8">
+        <EpisodeLoadError
+          seasonNumber={4}
+          setupRequired={episodesError === "supabase_not_configured"}
+        />
+      </section>
+    );
+  }
   const firstAvailable = episodes?.find((episode: any) =>
     Array.isArray(episode.video_assets)
       ? episode.video_assets.some((asset: { is_available: boolean }) => asset.is_available)
@@ -39,7 +60,7 @@ export default async function FromSeriesPage() {
   return (
     <div className="min-h-screen">
       <section className="hero-atmosphere relative isolate overflow-hidden border-b scene-separator">
-        <div className="container relative mx-auto flex min-h-[min(76svh,720px)] max-w-[1600px] flex-col-reverse items-center gap-8 px-5 py-12 md:flex-row md:gap-14 md:px-8">
+        <div className="tv-from-hero container relative mx-auto flex max-w-[1600px] flex-col-reverse items-center gap-8 px-5 py-12 md:flex-row md:gap-14 md:px-8">
           <div className="relative z-10 w-full max-w-2xl text-center md:text-right">
             <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-hsn-amber">
               <ChevronRight size={16} />
@@ -84,8 +105,8 @@ export default async function FromSeriesPage() {
             </div>
           </div>
 
-          <figure className="poster-frame relative z-10 w-[min(66vw,285px)] shrink-0 overflow-hidden rounded-[1.4rem] border border-white/15 bg-hsn-charcoal sm:w-[min(50vw,330px)] md:w-[min(30vw,370px)] 2xl:w-[min(30vw,440px)]">
-            <div className="relative aspect-[3/4]">
+          <figure className="poster-frame relative z-10 w-[66vw] max-w-[285px] shrink-0 overflow-hidden rounded-[1.4rem] border border-white/15 bg-hsn-charcoal sm:w-[50vw] sm:max-w-[330px] md:w-[30vw] md:max-w-[370px] 2xl:max-w-[440px]">
+            <div className="tv-aspect-poster relative aspect-[3/4]">
               <Image
                 src="/media/night-forest.svg"
                 alt="رسم أصلي لغابة ليلية من HSN"

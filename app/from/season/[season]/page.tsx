@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import { EpisodeCard } from "@/components/episode-card";
+import { EpisodeLoadError } from "@/components/episode-load-error";
 import { getEpisodesBySeason, getSeasons, getSeries } from "@/lib/queries";
 
 export const instant = false;
@@ -32,16 +33,36 @@ export default async function SeasonPage({ params }: SeasonPageProps) {
   }
   if (!series) return notFound();
 
-  const { data: seasons } = await getSeasons(series.id);
+  const { data: seasons, error: seasonsError } = await getSeasons(series.id);
+  if (seasonsError) {
+    return (
+      <section className="container mx-auto max-w-3xl px-5 py-14 md:px-8">
+        <EpisodeLoadError
+          seasonNumber={seasonNumber}
+          setupRequired={seasonsError === "supabase_not_configured"}
+        />
+      </section>
+    );
+  }
   const targetSeason = seasons?.find((season: any) => season.season_number === seasonNumber);
-  const { data: episodes } = targetSeason
+  const { data: episodes, error: episodesError } = targetSeason
     ? await getEpisodesBySeason(targetSeason.id)
-    : { data: [] };
+    : { data: [], error: null };
+  if (episodesError) {
+    return (
+      <section className="container mx-auto max-w-3xl px-5 py-14 md:px-8">
+        <EpisodeLoadError
+          seasonNumber={seasonNumber}
+          setupRequired={episodesError === "supabase_not_configured"}
+        />
+      </section>
+    );
+  }
 
   return (
     <div className="min-h-screen">
       <section className="hero-atmosphere relative isolate overflow-hidden border-b scene-separator">
-        <div className="container relative mx-auto flex min-h-[min(60svh,560px)] max-w-[1600px] flex-col-reverse items-center gap-8 px-5 py-10 md:flex-row md:gap-12 md:px-8 md:py-14">
+        <div className="tv-season-hero container relative mx-auto flex max-w-[1600px] flex-col-reverse items-center gap-8 px-5 py-10 md:flex-row md:gap-12 md:px-8 md:py-14">
           <div className="relative z-10 w-full max-w-2xl text-center md:text-right">
             <Link
               href="/from"
@@ -75,8 +96,8 @@ export default async function SeasonPage({ params }: SeasonPageProps) {
             </div>
           </div>
 
-          <div className="poster-frame relative z-10 w-[min(56vw,230px)] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/15 bg-hsn-charcoal sm:w-[min(42vw,265px)] 2xl:w-[min(24vw,340px)]">
-            <div className="relative aspect-[3/4]">
+          <div className="poster-frame relative z-10 w-[56vw] max-w-[230px] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/15 bg-hsn-charcoal sm:w-[42vw] sm:max-w-[265px] 2xl:w-[24vw] 2xl:max-w-[340px]">
+            <div className="tv-aspect-poster relative aspect-[3/4]">
               {seasonNumber === 4 ? (
                 <Image
                   src="/media/night-forest.svg"

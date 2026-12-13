@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
@@ -29,17 +27,24 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    const { error: err } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (err) {
-      setError(err.message || "فشل تسجيل الدخول");
+    try {
+      const { error: err } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (err) {
+        setError(err.message || "فشل تسجيل الدخول");
+        return;
+      }
+      const redirectTo =
+        new URLSearchParams(window.location.search).get("redirectTo") || "/";
+      router.push(redirectTo);
+      router.refresh();
+    } catch {
+      setError("تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.");
+    } finally {
       setLoading(false);
-      return;
     }
-    router.push(redirectTo);
-    router.refresh();
   };
 
   return (

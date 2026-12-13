@@ -50,11 +50,11 @@ async function HomeContent() {
       </div>
     );
   }
-  const { data: seasons } = await getSeasons(series.id);
+  const { data: seasons, error: seasonsError } = await getSeasons(series.id);
   const season4 = seasons?.find((season: any) => season.season_number === 4);
-  const { data: seasonEpisodes } = season4
+  const { data: seasonEpisodes, error: episodesError } = season4
     ? await getEpisodesBySeason(season4.id)
-    : { data: [] };
+    : { data: [], error: null };
   const episodes = (seasonEpisodes ?? []).map((episode: any) => ({
     id: episode.id,
     episode_number: episode.episode_number,
@@ -66,5 +66,16 @@ async function HomeContent() {
       : false,
   }));
 
-  return <HomeClient series={series} seasons={seasons ?? []} episodes={episodes} />;
+  return (
+    <HomeClient
+      series={series}
+      seasons={seasons ?? []}
+      episodes={episodes}
+      episodeLoadError={Boolean(seasonsError || episodesError)}
+      episodeSetupRequired={
+        seasonsError === "supabase_not_configured" ||
+        episodesError === "supabase_not_configured"
+      }
+    />
+  );
 }

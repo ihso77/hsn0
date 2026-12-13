@@ -1,5 +1,6 @@
 import {
   createAdminSupabaseClient,
+  isAdminSupabaseConfigured,
   createServerSupabaseClient,
 } from "@/lib/supabase/server";
 
@@ -33,6 +34,9 @@ export async function getSeasons(seriesId: string): Promise<QueryResult<any[]>> 
 }
 
 export async function getEpisodesBySeason(seasonId: string): Promise<QueryResult<any[]>> {
+  if (!isAdminSupabaseConfigured()) {
+    return { data: [], error: "supabase_not_configured" };
+  }
   const supabase = createAdminSupabaseClient();
   const { data, error } = await supabase
     .from("episodes")

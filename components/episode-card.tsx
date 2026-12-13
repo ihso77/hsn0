@@ -31,7 +31,7 @@ export function EpisodeCard({
 
   return (
     <article className="episode-card">
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-hsn-charcoal shadow-lg shadow-black/25">
+      <div className="tv-aspect-video relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-hsn-charcoal shadow-lg shadow-black/25">
         {episode.thumbnail_url ? (
           <Image
             src={episode.thumbnail_url}

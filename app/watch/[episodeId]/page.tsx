@@ -2,11 +2,22 @@ import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { getSignedVideoUrl } from "@/lib/r2";
 import { notFound } from "next/navigation";
 import { WatchClient } from "@/components/watch-client";
+import { DataLoadError } from "@/components/data-load-error";
+import { isAdminSupabaseConfigured } from "@/lib/supabase/server";
 
 export const instant = false;
 
 export default async function WatchPage({ params }: { params: Promise<{ episodeId: string }> }) {
   const { episodeId } = await params;
+  if (!isAdminSupabaseConfigured()) {
+    return (
+      <DataLoadError
+        title="إعداد خدمة الحلقات"
+        message="لم يتم إعداد اتصال قاعدة البيانات لخدمة مشاهدة الحلقات. راجع متغيرات Supabase في إعدادات النشر."
+        retryHref={`/watch/${episodeId}`}
+      />
+    );
+  }
   const supabase = createAdminSupabaseClient();
   const { data: episode, error } = await supabase
     .from("episodes")
@@ -19,7 +30,16 @@ export default async function WatchPage({ params }: { params: Promise<{ episodeI
     .eq("id", episodeId)
     .single();
 
-  if (error || !episode) return notFound();
+  if (error && error.code !== "PGRST116") {
+    return (
+      <DataLoadError
+        title="تعذر تحميل الحلقة"
+        message="لم يستجب خادم البيانات. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+        retryHref={`/watch/${episodeId}`}
+      />
+    );
+  }
+  if (!episode) return notFound();
 
   const videoAsset = Array.isArray(episode.video_assets)
     ? episode.video_assets.find(
